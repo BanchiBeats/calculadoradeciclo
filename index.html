@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Ciclo de Facturación</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-gradient-1: #0f172a;
+            --bg-gradient-2: #1e293b;
+            --card-bg: rgba(30, 41, 59, 0.85);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --input-bg: rgba(15, 23, 42, 0.6);
+            --primary-accent: #3b82f6;
+            --primary-gradient: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            --primary-glow: rgba(59, 130, 246, 0.4);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --success-color: #10b981;
+            --action-bg: #1e293b;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Poppins', sans-serif; }
+
+        body {
+            background: linear-gradient(135deg, var(--bg-gradient-1) 0%, var(--bg-gradient-2) 100%);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 2rem 1rem;
+        }
+
+        .main-container {
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--card-border);
+            border-radius: 20px;
+            width: 100%;
+            max-width: 750px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6);
+            overflow: hidden;
+            animation: slideUp 0.5s ease;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .header {
+            padding: 1.5rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--card-border);
+        }
+
+        .header-title {
+            font-size: 1.4rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .header-title .icon-box {
+            background: var(--primary-gradient);
+            padding: 8px;
+            border-radius: 8px;
+            display: flex;
+            font-size: 1.2rem;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+        .close-btn:hover { color: white; }
+
+        .form-body { padding: 1.5rem 2rem; }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.2rem;
+        }
+
+        .full-width { grid-column: 1 / -1; }
+
+        .input-group { display: flex; flex-direction: column; gap: 0.4rem; }
+
+        .input-group label {
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: #e2e8f0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-left: 4px;
+        }
+
+        .input-group label i { color: var(--text-muted); font-size: 0.85rem; }
+
+        .input-control {
+            background-color: var(--input-bg);
+            border: 1px solid var(--card-border);
+            color: white;
+            padding: 0.8rem 1rem;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            outline: none;
+            transition: all 0.3s ease;
+            color-scheme: dark;
+        }
+        
+        textarea.input-control { resize: vertical; min-height: 80px; }
+
+        .input-control:focus {
+            border-color: var(--primary-accent);
+            box-shadow: 0 0 0 3px var(--primary-glow);
+            background-color: rgba(15, 23, 42, 0.9);
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .btn-calc {
+            background: var(--primary-gradient);
+            color: white;
+            border: none;
+            width: 100%;
+            flex: 2;
+            padding: 1rem;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 4px 15px var(--primary-glow);
+            transition: transform 0.2s;
+        }
+
+        .btn-calc:hover { transform: translateY(-2px); }
+
+        .btn-clear {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-main);
+            border: 1px solid var(--card-border);
+            flex: 1;
+            padding: 1rem;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.2s;
+        }
+
+        .btn-clear:hover {
+            background: rgba(239, 68, 68, 0.15);
+            border-color: rgba(239, 68, 68, 0.4);
+            color: #ef4444;
+        }
+
+        /* --- SECCIÓN RESULTADOS --- */
+        .result-section {
+            display: none;
+            margin-top: 1.5rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--card-border);
+            animation: fadeIn 0.4s ease;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 0.8rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-action {
+            background-color: var(--action-bg);
+            border: 1px solid var(--card-border);
+            color: var(--text-main);
+            padding: 0.6rem 1rem;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+
+        .btn-action:hover, .btn-action.active {
+            background-color: var(--primary-accent);
+            border-color: var(--primary-accent);
+        }
+
+        .code-box-wrapper { position: relative; }
+
+        .btn-copy {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(255,255,255,0.1);
+            border: none;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: background 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .btn-copy:hover { background: rgba(255,255,255,0.2); }
+        .btn-copy.copied { background: var(--success-color); }
+
+        .result-code {
+            background-color: #0b1120;
+            border: 1px solid #1e293b;
+            padding: 1.5rem;
+            border-radius: 12px;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.9rem;
+            color: #cbd5e1;
+            white-space: pre-wrap;
+            line-height: 1.6;
+        }
+
+        @media (max-width: 600px) {
+            .form-grid { grid-template-columns: 1fr; }
+            .form-actions { flex-direction: column-reverse; }
+        }
+    </style>
+</head>
+<body>
+
+    <main class="main-container">
+        <header class="header">
+            <div class="header-title">
+                <div class="icon-box"><i class="fas fa-sync-alt"></i></div>
+                Calculadora de Ciclo Facturación
+            </div>
+            <button class="close-btn" id="limpiarHeaderBtn"><i class="fas fa-times"></i></button>
+        </header>
+
+        <section class="form-body">
+            <form id="calcForm">
+                <div class="form-grid">
+                    
+                    <div class="input-group full-width">
+                        <label for="cliente"><i class="fas fa-user"></i> Nombre del Cliente</label>
+                        <input type="text" id="cliente" class="input-control" placeholder="Ej: Juan" autocomplete="off">
+                    </div>
+
+                    <div class="input-group full-width">
+                        <label for="intro"><i class="fas fa-comment-dots"></i> Introducción</label>
+                        <textarea id="intro" class="input-control">Te comparto los detalles de tu línea postpago con toda la información de tu plan.</textarea>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="celular"><i class="fas fa-mobile-alt"></i> Celular</label>
+                        <input type="tel" id="celular" class="input-control" placeholder="999888777" required>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="activacion"><i class="far fa-calendar-alt"></i> Activación</label>
+                        <input type="date" id="activacion" class="input-control" required>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="tipoVenta"><i class="fas fa-shopping-cart"></i> Tipo Venta</label>
+                        <select id="tipoVenta" class="input-control" required>
+                            <option value="" disabled selected>Seleccionar...</option>
+                            <option value="Alta postpago equipo">Alta postpago equipo</option>
+                            <option value="Alta postpago chip">Alta postpago chip</option>
+                            <option value="Migración a postpago">Migración a postpago</option>
+                            <option value="Portabilidad c/ equipo">Portabilidad c/ equipo</option>
+                            <option value="Portabilidad chip">Portabilidad chip</option>
+                            <option value="Renovación al contado">Renovación al contado</option>
+                            <option value="Renovación en cuotas">Renovación en cuotas</option>
+                        </select>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="acuerdo"><i class="fas fa-hourglass-half"></i> Acuerdo</label>
+                        <select id="acuerdo" class="input-control" required>
+                            <option value="Sin plazo" selected>Sin plazo</option>
+                            <option value="6 meses">6 meses</option>
+                            <option value="12 meses">12 meses</option>
+                            <option value="18 meses">18 meses</option>
+                        </select>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="plan"><i class="fas fa-box"></i> Plan</label>
+                        <select id="plan" class="input-control" required>
+                            <option value="" disabled selected>Seleccionar...</option>
+                            <option value="29.90">Max 29.90</option>
+                            <option value="39.90">Max 39.90</option>
+                            <option value="49.90">Max 49.90</option>
+                            <option value="56.90">Max 56.90</option>
+                            <option value="60.90">Max Ilimitado 60.90</option>
+                            <option value="69.90">Max Ilimitado 69.90</option>
+                            <option value="79.90">Max Ilimitado 79.90</option>
+                            <option value="95.90">Max Ilimitado 95.90</option>
+                        </select>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="descuento"><i class="fas fa-bullseye"></i> Descuento</label>
+                        <select id="descuento" class="input-control">
+                            <option value="0" selected>Ninguna</option>
+                            <option value="30">30%</option>
+                            <option value="50">50%</option>
+                        </select>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="periodo"><i class="fas fa-clock"></i> Período</label>
+                        <select id="periodo" class="input-control">
+                            <option value="Ninguna" selected>Ninguna</option>
+                            <option value="Los 6 primeros meses">Los 6 primeros meses</option>
+                            <option value="Los 12 primeros meses">Los 12 primeros meses</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" class="btn-clear" id="btnLimpiarForm">
+                        <i class="fas fa-trash-alt"></i> Limpiar Todo
+                    </button>
+                    <button type="submit" class="btn-calc">
+                        <i class="fas fa-bolt"></i> Calcular
+                    </button>
+                </div>
+            </form>
+
+            <div class="result-section" id="resultSection">
+                <div class="action-buttons">
+                    <button class="btn-action active" id="btnCorto"><i class="fas fa-bolt"></i> Corto</button>
+                    <button class="btn-action" id="btnWhatsApp"><i class="fab fa-whatsapp"></i> WhatsApp</button>
+                    <button class="btn-action" onclick="window.print()"><i class="fas fa-print"></i> Imprimir</button>
+                    <button class="btn-action" style="background-color: rgba(239, 68, 68, 0.2); border-color: transparent; margin-left: auto;" id="btnLimpiar"><i class="fas fa-trash-alt"></i> Limpiar</button>
+                </div>
+
+                <div id="waSendContainer" style="display: none; align-items: center; gap: 10px; margin-bottom: 1rem; background: rgba(37, 211, 102, 0.1); padding: 10px 15px; border-radius: 8px; border: 1px solid rgba(37, 211, 102, 0.3);">
+                    <i class="fab fa-whatsapp" style="color: #25D366; font-size: 1.2rem;"></i>
+                    <span style="font-size: 0.85rem; color: #cbd5e1; white-space: nowrap;">Enviar a:</span>
+                    <input type="tel" id="waNumero" class="input-control" style="padding: 0.4rem 0.8rem; flex: 1; max-width: 200px;" placeholder="Ej: 999888777">
+                    <button class="btn-action" id="btnEnviarWA" style="background-color: #25D366; color: #0f172a; font-weight: 600; border: none; padding: 0.4rem 1rem;"><i class="fas fa-paper-plane"></i> Enviar</button>
+                </div>
+
+                <div class="code-box-wrapper">
+                    <button class="btn-copy" id="btnCopiar"><i class="far fa-copy"></i> Copiar</button>
+                    <div class="result-code" id="resultadoTexto"></div>
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <script>
+        // TABLA EXACTA DE CICLOS DE FACTURACIÓN CLARO 2025
+        const tablaCiclos = [
+            { dias: [28,29,30,31], ciclo: 1, pago: "Del 10 al 19" },
+            { dias: [1,2], ciclo: 3, pago: "Del 13 al 21" },
+            { dias: [3], ciclo: 4, pago: "Del 14 al 22" },
+            { dias: [4], ciclo: 5, pago: "Del 15 al 23" },
+            { dias: [5], ciclo: 6, pago: "Del 16 al 24" },
+            { dias: [6,7], ciclo: 8, pago: "Del 18 al 26" },
+            { dias: [8], ciclo: 9, pago: "Del 19 al 27" },
+            { dias: [9], ciclo: 10, pago: "Del 20 al 28" },
+            { dias: [10], ciclo: 11, pago: "Del 21 al 29" },
+            { dias: [11], ciclo: 12, pago: "Del 22 al 30" },
+            { dias: [12,13], ciclo: 14, pago: "Del 24 al 01" },
+            { dias: [14,15], ciclo: 16, pago: "Del 26 al 03" },
+            { dias: [16,17], ciclo: 18, pago: "Del 28 al 05" },
+            { dias: [18], ciclo: 19, pago: "Del 29 al 06" },
+            { dias: [19], ciclo: 20, pago: "Del 30 al 08" },
+            { dias: [20,21], ciclo: 22, pago: "Del 02 al 10" },
+            { dias: [22,23], ciclo: 24, pago: "Del 04 al 12" },
+            { dias: [24], ciclo: 25, pago: "Del 05 al 14" },
+            { dias: [25], ciclo: 26, pago: "Del 06 al 14" },
+            { dias: [26,27], ciclo: 28, pago: "Del 08 al 16" }
+        ];
+
+        // Referencias DOM
+        const form = document.getElementById('calcForm');
+        const resultSection = document.getElementById('resultSection');
+        const resultadoTexto = document.getElementById('resultadoTexto');
+        const btnCorto = document.getElementById('btnCorto');
+        const btnWhatsApp = document.getElementById('btnWhatsApp');
+        const btnCopiar = document.getElementById('btnCopiar');
+        const btnLimpiar = document.getElementById('btnLimpiar');
+        const limpiarHeaderBtn = document.getElementById('limpiarHeaderBtn');
+        const btnLimpiarForm = document.getElementById('btnLimpiarForm');
+
+        const clienteInput = document.getElementById('cliente');
+        const tipoVentaSelect = document.getElementById('tipoVenta');
+        const activacionInput = document.getElementById('activacion');
+
+        // Nuevos elementos para envío de WhatsApp
+        const waSendContainer = document.getElementById('waSendContainer');
+        const waNumero = document.getElementById('waNumero');
+        const btnEnviarWA = document.getElementById('btnEnviarWA');
+
+        // Variables para guardar las plantillas
+        let textoCorto = "";
+        let textoWhatsApp = "";
+
+        // Setear fecha actual por defecto
+        activacionInput.value = new Date().toISOString().split('T')[0];
+
+        // --- NUEVAS FUNCIONALIDADES ---
+        // 1. Restringir a un solo nombre, primera mayúscula, resto minúscula
+        clienteInput.addEventListener('input', function() {
+            let valor = this.value;
+            // Eliminar espacios y caracteres especiales/números para forzar un solo nombre
+            valor = valor.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑüÜ]/g, '');
+            
+            if (valor.length > 0) {
+                valor = valor.charAt(0).toUpperCase() + valor.slice(1).toLowerCase();
+            }
+            this.value = valor;
+        });
+
+        // 2. Cambiar fecha de activación a mañana para Portabilidad
+        tipoVentaSelect.addEventListener('change', function() {
+            const valor = this.value;
+            const hoy = new Date();
+            
+            if (valor === 'Portabilidad c/ equipo' || valor === 'Portabilidad chip') {
+                const manana = new Date(hoy);
+                manana.setDate(manana.getDate() + 1);
+                activacionInput.value = manana.toISOString().split('T')[0];
+            } else {
+                activacionInput.value = hoy.toISOString().split('T')[0];
+            }
+        });
+        // ------------------------------
+
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            // 1. Obtener valores
+            const cliente = document.getElementById('cliente').value || "Cliente";
+            const intro = document.getElementById('intro').value;
+            const celular = document.getElementById('celular').value;
+            const activacionRaw = document.getElementById('activacion').value;
+            
+            const tipoVenta = document.getElementById('tipoVenta').value;
+            const acuerdo = document.getElementById('acuerdo').value;
+            
+            const planSelect = document.getElementById('plan');
+            const planNombre = planSelect.options[planSelect.selectedIndex].text;
+            const planPrecioBase = parseFloat(planSelect.value);
+            
+            const descuentoPorcentaje = parseInt(document.getElementById('descuento').value);
+            const periodo = document.getElementById('periodo').value;
+
+            // 2. Cálculos financieros (Descuentos)
+            const factorDescuento = 1 - (descuentoPorcentaje / 100);
+            const planPrecioConDescuento = planPrecioBase * factorDescuento;
+
+            // 3. Cálculos de Fechas y Ciclo
+            const [year, month, day] = activacionRaw.split('-');
+            const diaActivacion = parseInt(day, 10);
+            const mesActivacion = parseInt(month, 10);
+            const anioActivacion = parseInt(year, 10);
+            
+            // Buscar el ciclo correspondiente
+            const cicloEncontrado = tablaCiclos.find(c => c.dias.includes(diaActivacion));
+            const cicloNum = cicloEncontrado.ciclo;
+            
+            // Determinar el mes del ciclo para la fecha de pago
+            let mesCicloIndex = mesActivacion - 1; // 0-11
+            let anioCiclo = anioActivacion;
+            if (cicloNum < diaActivacion) {
+                // Si el ciclo es numéricamente menor al día de activación, ocurre el siguiente mes
+                mesCicloIndex++;
+                if (mesCicloIndex > 11) {
+                    mesCicloIndex = 0;
+                    anioCiclo++;
+                }
+            }
+
+            // Calcular dinámicamente el mes exacto de pago
+            const arrMeses = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
+            // El vencimiento suele ser ~19 días tras el inicio del ciclo
+            const dPagoFin = new Date(anioCiclo, mesCicloIndex, cicloNum + 19);
+            const mesPagoFinIndex = dPagoFin.getMonth();
+            const nombreMesFin = arrMeses[mesPagoFinIndex];
+
+            let fechaPagoStr = "";
+            const match = cicloEncontrado.pago.match(/Del (\d+) al (\d+)/);
+            if (match) {
+                const d1 = parseInt(match[1], 10);
+                const d2 = parseInt(match[2], 10);
+                if (d1 > d2) {
+                    // Cruza de mes (ej. del 24 al 01)
+                    let mesPagoInicioIndex = mesPagoFinIndex - 1;
+                    if (mesPagoInicioIndex < 0) mesPagoInicioIndex = 11;
+                    const nombreMesInicio = arrMeses[mesPagoInicioIndex];
+                    fechaPagoStr = `Del ${match[1]} de ${nombreMesInicio} al ${match[2]} de ${nombreMesFin}`;
+                } else {
+                    // Mismo mes
+                    fechaPagoStr = `${cicloEncontrado.pago} de ${nombreMesFin}`;
+                }
+            } else {
+                fechaPagoStr = `${cicloEncontrado.pago} de ${nombreMesFin}`;
+            }
+
+            // 4. Algoritmo de Prorrateo 
+            const diasEnMesAct = new Date(anioActivacion, mesActivacion, 0).getDate(); 
+            
+            let diasProrrateo = 0;
+            if (cicloNum === diaActivacion) {
+                diasProrrateo = 0; 
+            } else if (cicloNum > diaActivacion) {
+                diasProrrateo = cicloNum - diaActivacion;
+            } else {
+                diasProrrateo = diasEnMesAct - diaActivacion + cicloNum;
+            }
+
+            // Prorrateo calculado sobre la Renta Mensual Base sin descuento
+            const costoDiario = planPrecioBase / diasEnMesAct;
+            const costoProrrateo = costoDiario * diasProrrateo;
+            
+            // Total = Mes adelantado (con descuento si aplica) + Días de prorrateo
+            const totalPagar = planPrecioConDescuento + costoProrrateo;
+
+            // 5. Construir textos usando escapes Unicode para evitar problemas de codificación (rombos )
+            const eCelular = '\u{1F4DE}'; // Cambiado a 📞 (auricular), que es 100% compatible
+            const eCarrito = '\u{1F6D2}';
+            const eReloj = '\u{23F3}';
+            const eCaja = '\u{1F4E6}';
+            const eDiana = '\u{1F3AF}';
+            const eCalendario = '\u{1F5D3}\u{FE0F}';
+            const eCiclo = '\u{1F504}';
+            const eTarjeta = '\u{1F4B3}';
+            const eDinero = '\u{1F4B0}';
+
+            const bloqueDescuento = descuentoPorcentaje > 0 
+                ? `${eDiana} Descuento: ${descuentoPorcentaje}% - S/${planPrecioConDescuento.toFixed(2)}\n${eCalendario} Periodo del descuento: ${periodo}` 
+                : `${eDiana} Descuento: Ninguno`;
+
+            textoCorto = 
+`${eCelular} Línea: ${celular}
+${eCarrito} Tipo de Venta: ${tipoVenta}
+${eReloj} Acuerdo: ${acuerdo}
+${eCaja} Plan: ${planNombre}
+${bloqueDescuento}
+
+${eCiclo} Ciclo: ${cicloNum} (día en que se renuevan los beneficios)
+${eTarjeta} Fecha de pago: ${fechaPagoStr}
+${eDinero} Total a pagar (1er mes): S/${totalPagar.toFixed(2)}`;
+
+            textoWhatsApp = 
+`Hola *${cliente}*,
+${intro}
+
+${eCelular} *Línea:* ${celular}
+${eCarrito} *Tipo de Venta:* ${tipoVenta}
+${eReloj} *Acuerdo:* ${acuerdo}
+${eCaja} *Plan:* ${planNombre}
+${descuentoPorcentaje > 0 ? `${eDiana} *Descuento:* ${descuentoPorcentaje}% - S/${planPrecioConDescuento.toFixed(2)}\n${eCalendario} *Periodo del descuento:* ${periodo}` : `${eDiana} *Descuento:* Ninguno`}
+
+${eCiclo} *Ciclo:* ${cicloNum} (día en que se renuevan los beneficios)
+${eTarjeta} *Fecha de pago:* ${fechaPagoStr}
+${eDinero} *Total a pagar aprox (1er recibo):* S/${totalPagar.toFixed(2)}`;
+
+            // Mostrar resultado en la UI
+            resultadoTexto.textContent = textoCorto;
+            btnCorto.classList.add('active');
+            btnWhatsApp.classList.remove('active');
+            
+            // Ocultar barra de envío y prellenar número
+            waSendContainer.style.display = 'none';
+            waNumero.value = celular;
+            
+            resultSection.style.display = 'block';
+            setTimeout(() => { resultSection.scrollIntoView({ behavior: 'smooth', block: 'end' }); }, 100);
+        });
+
+        // Alternar vistas
+        btnCorto.addEventListener('click', () => {
+            resultadoTexto.textContent = textoCorto;
+            btnCorto.classList.add('active');
+            btnWhatsApp.classList.remove('active');
+            waSendContainer.style.display = 'none';
+        });
+
+        btnWhatsApp.addEventListener('click', () => {
+            resultadoTexto.textContent = textoWhatsApp;
+            btnWhatsApp.classList.add('active');
+            btnCorto.classList.remove('active');
+            waSendContainer.style.display = 'flex';
+        });
+
+        // Enviar por WhatsApp API
+        btnEnviarWA.addEventListener('click', () => {
+            let num = waNumero.value.trim().replace(/\s+/g, '');
+            if (!num) {
+                waNumero.focus();
+                return;
+            }
+            // Si es un celular peruano estándar de 9 dígitos, agregamos el +51
+            if (num.length === 9 && !num.startsWith('51') && !num.startsWith('+')) {
+                num = '51' + num;
+            }
+            // Limpiar signos '+' si los hubiera para la URL
+            num = num.replace('+', '');
+            
+            // Usamos api.whatsapp.com en lugar de wa.me para evitar problemas de codificación de emojis
+            const url = `https://api.whatsapp.com/send?phone=${num}&text=${encodeURIComponent(textoWhatsApp)}`;
+            window.open(url, '_blank');
+        });
+
+        // Copiar Portapapeles (con fallback para iframes)
+        btnCopiar.addEventListener('click', () => {
+            const textToCopy = resultadoTexto.textContent;
+            
+            const successFeedback = () => {
+                btnCopiar.innerHTML = '<i class="fas fa-check"></i> ¡Copiado!';
+                btnCopiar.classList.add('copied');
+                setTimeout(() => {
+                    btnCopiar.innerHTML = '<i class="far fa-copy"></i> Copiar';
+                    btnCopiar.classList.remove('copied');
+                }, 2000);
+            };
+
+            // Intentar usar el API de portapapeles moderno
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(textToCopy).then(successFeedback).catch(err => {
+                    fallbackCopyTextToClipboard(textToCopy);
+                });
+            } else {
+                // Fallback para entornos donde no está disponible (ej. iframes sin permisos)
+                fallbackCopyTextToClipboard(textToCopy);
+            }
+
+            function fallbackCopyTextToClipboard(text) {
+                const textArea = document.createElement("textarea");
+                textArea.value = text;
+                
+                // Evitar hacer scroll al fondo
+                textArea.style.top = "0";
+                textArea.style.left = "0";
+                textArea.style.position = "fixed";
+
+                document.body.appendChild(textArea);
+                textArea.focus();
+                textArea.select();
+
+                try {
+                    const successful = document.execCommand('copy');
+                    if(successful) {
+                        successFeedback();
+                    }
+                } catch (err) {
+                    console.error('Fallback: Oops, unable to copy', err);
+                }
+
+                document.body.removeChild(textArea);
+            }
+        });
+
+        // Funciones de Limpieza
+        const limpiarTodo = () => {
+            form.reset();
+            activacionInput.value = new Date().toISOString().split('T')[0];
+            resultSection.style.display = 'none';
+        };
+
+        btnLimpiar.addEventListener('click', limpiarTodo);
+        limpiarHeaderBtn.addEventListener('click', limpiarTodo);
+        btnLimpiarForm.addEventListener('click', limpiarTodo);
+
+    </script>
+</body>
+</html>
